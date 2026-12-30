@@ -109,12 +109,17 @@
                                 id="product_id"
                                 name="product_id"
                                 class="form-select @error('product_id') is-invalid @enderror"
+                                data-searchable-select
+                                data-search-placeholder="Search product name or SKU..."
                                 required
                             >
                                 <option value="">— Select Product —</option>
                                 @foreach ($products as $product)
                                     <option
                                         value="{{ $product->id }}"
+                                        data-code="{{ $product->sku }}"
+                                        data-label="{{ $product->name }}"
+                                        data-meta="Avail: {{ $product->stock }} {{ $product->unit }}"
                                         data-stock="{{ $product->stock }}"
                                         data-unit="{{ $product->unit }}"
                                         {{ (string) $currentProductId === (string) $product->id ? 'selected' : '' }}

@@ -115,4 +115,263 @@ document.addEventListener('DOMContentLoaded', () => {
             }, 2500);
         });
     });
+
+    // 7. Lightweight Searchable Select progressive enhancement
+    const searchableInstances = [];
+
+    const closeAllSearchable = (except = null) => {
+        searchableInstances.forEach((instance) => {
+            if (instance !== except) {
+                instance.close();
+            }
+        });
+    };
+
+    document.querySelectorAll('select[data-searchable-select]').forEach((select) => {
+        select.classList.add('d-none');
+
+        const options = Array.from(select.options);
+        const placeholderOption = options.find((opt) => opt.value === '');
+        const placeholderText = placeholderOption ? placeholderOption.textContent.trim() : '— Select —';
+        const searchPlaceholder = select.getAttribute('data-search-placeholder') || 'Type to search...';
+
+        const wrapper = document.createElement('div');
+        wrapper.className = 'searchable-select';
+
+        const trigger = document.createElement('button');
+        trigger.type = 'button';
+        trigger.className = 'searchable-select-trigger';
+        if (select.classList.contains('is-invalid')) {
+            trigger.classList.add('is-invalid');
+        }
+        trigger.setAttribute('aria-haspopup', 'listbox');
+        trigger.setAttribute('aria-expanded', 'false');
+
+        const valueSpan = document.createElement('span');
+        valueSpan.className = 'searchable-select-value text-truncate';
+
+        const chevron = document.createElement('i');
+        chevron.className = 'bi bi-chevron-down searchable-select-chevron';
+
+        trigger.append(valueSpan, chevron);
+
+        const menu = document.createElement('div');
+        menu.className = 'searchable-select-menu';
+
+        const searchWrap = document.createElement('div');
+        searchWrap.className = 'searchable-select-search-wrap';
+
+        const searchIcon = document.createElement('i');
+        searchIcon.className = 'bi bi-search text-muted small';
+
+        const searchInput = document.createElement('input');
+        searchInput.type = 'text';
+        searchInput.className = 'searchable-select-input';
+        searchInput.placeholder = searchPlaceholder;
+        searchInput.autocomplete = 'off';
+
+        const clearBtn = document.createElement('button');
+        clearBtn.type = 'button';
+        clearBtn.className = 'searchable-select-clear d-none';
+        clearBtn.setAttribute('aria-label', 'Clear search');
+        clearBtn.innerHTML = '<i class="bi bi-x-lg"></i>';
+
+        searchWrap.append(searchIcon, searchInput, clearBtn);
+
+        const list = document.createElement('div');
+        list.className = 'searchable-select-list';
+        list.setAttribute('role', 'listbox');
+
+        menu.append(searchWrap, list);
+        wrapper.append(trigger, menu);
+        select.insertAdjacentElement('afterend', wrapper);
+
+        let highlightedIndex = -1;
+        let visibleButtons = [];
+
+        const syncTriggerText = () => {
+            const selectedOpt = select.selectedOptions[0];
+            if (!selectedOpt || selectedOpt.value === '') {
+                valueSpan.textContent = placeholderText;
+                trigger.classList.add('is-placeholder');
+                return;
+            }
+
+            trigger.classList.remove('is-placeholder');
+            const label = selectedOpt.dataset.label || selectedOpt.textContent.trim();
+            const prefix = selectedOpt.dataset.code ? `[${selectedOpt.dataset.code}] ` : '';
+            const suffix = selectedOpt.dataset.meta ? ` (${selectedOpt.dataset.meta})` : '';
+            valueSpan.textContent = `${prefix}${label}${suffix}`;
+        };
+
+        const setHighlight = (index) => {
+            visibleButtons.forEach((btn, idx) => {
+                btn.classList.toggle('is-highlighted', idx === index);
+            });
+            highlightedIndex = index;
+            if (visibleButtons[index]) {
+                visibleButtons[index].scrollIntoView({ block: 'nearest' });
+            }
+        };
+
+        const selectValue = (newValue) => {
+            select.value = newValue;
+            select.classList.remove('is-invalid');
+            trigger.classList.remove('is-invalid');
+            syncTriggerText();
+            instance.close();
+            trigger.focus();
+            select.dispatchEvent(new Event('change', { bubbles: true }));
+        };
+
+        const renderOptions = (query = '') => {
+            const normalized = query.trim().toLowerCase();
+            clearBtn.classList.toggle('d-none', normalized === '');
+            list.innerHTML = '';
+            visibleButtons = [];
+
+            const selectableOptions = Array.from(select.options).filter((opt) => opt.value !== '');
+            const matched = selectableOptions.filter((opt) => {
+                if (normalized === '') return true;
+                const haystack = `${opt.textContent} ${opt.dataset.label || ''} ${opt.dataset.code || ''} ${opt.dataset.meta || ''}`.toLowerCase();
+                return haystack.includes(normalized);
+            });
+
+            if (matched.length === 0) {
+                const empty = document.createElement('div');
+                empty.className = 'searchable-select-empty';
+                empty.innerHTML = '<i class="bi bi-search d-block mb-1 opacity-50"></i>No matching results found';
+                list.appendChild(empty);
+                highlightedIndex = -1;
+                return;
+            }
+
+            let selectedVisibleIdx = -1;
+
+            matched.forEach((opt, idx) => {
+                const itemBtn = document.createElement('button');
+                itemBtn.type = 'button';
+                itemBtn.className = 'searchable-select-item';
+                itemBtn.setAttribute('role', 'option');
+                itemBtn.dataset.value = opt.value;
+
+                const isSelected = select.value === opt.value;
+                if (isSelected) {
+                    itemBtn.classList.add('is-selected');
+                    selectedVisibleIdx = idx;
+                }
+
+                const left = document.createElement('div');
+                left.className = 'd-flex align-items-center gap-2 overflow-hidden';
+
+                if (opt.dataset.code) {
+                    const codeEl = document.createElement('code');
+                    codeEl.className = 'searchable-select-code';
+                    codeEl.textContent = opt.dataset.code;
+                    left.appendChild(codeEl);
+                }
+
+                const textEl = document.createElement('span');
+                textEl.className = 'text-truncate';
+                textEl.textContent = opt.dataset.label || opt.textContent.trim();
+                left.appendChild(textEl);
+
+                const right = document.createElement('div');
+                right.className = 'd-flex align-items-center gap-2 flex-shrink-0';
+
+                if (opt.dataset.meta) {
+                    const metaBadge = document.createElement('span');
+                    metaBadge.className = 'badge bg-light text-secondary border fw-normal';
+                    metaBadge.textContent = opt.dataset.meta;
+                    right.appendChild(metaBadge);
+                }
+
+                if (isSelected) {
+                    const checkIcon = document.createElement('i');
+                    checkIcon.className = 'bi bi-check2 text-primary';
+                    right.appendChild(checkIcon);
+                }
+
+                itemBtn.append(left, right);
+                itemBtn.addEventListener('click', () => selectValue(opt.value));
+                list.appendChild(itemBtn);
+                visibleButtons.push(itemBtn);
+            });
+
+            setHighlight(selectedVisibleIdx >= 0 ? selectedVisibleIdx : 0);
+        };
+
+        const instance = {
+            open() {
+                closeAllSearchable(instance);
+                wrapper.classList.add('is-open');
+                trigger.setAttribute('aria-expanded', 'true');
+                searchInput.value = '';
+                renderOptions('');
+                requestAnimationFrame(() => searchInput.focus());
+            },
+            close() {
+                wrapper.classList.remove('is-open');
+                trigger.setAttribute('aria-expanded', 'false');
+            },
+        };
+
+        searchableInstances.push(instance);
+        syncTriggerText();
+
+        trigger.addEventListener('click', () => {
+            if (wrapper.classList.contains('is-open')) {
+                instance.close();
+            } else {
+                instance.open();
+            }
+        });
+
+        searchInput.addEventListener('input', () => {
+            renderOptions(searchInput.value);
+        });
+
+        clearBtn.addEventListener('click', () => {
+            searchInput.value = '';
+            renderOptions('');
+            searchInput.focus();
+        });
+
+        searchInput.addEventListener('keydown', (event) => {
+            if (event.key === 'ArrowDown') {
+                event.preventDefault();
+                if (visibleButtons.length > 0) {
+                    setHighlight((highlightedIndex + 1) % visibleButtons.length);
+                }
+            } else if (event.key === 'ArrowUp') {
+                event.preventDefault();
+                if (visibleButtons.length > 0) {
+                    setHighlight((highlightedIndex - 1 + visibleButtons.length) % visibleButtons.length);
+                }
+            } else if (event.key === 'Enter') {
+                event.preventDefault();
+                if (visibleButtons[highlightedIndex]) {
+                    selectValue(visibleButtons[highlightedIndex].dataset.value);
+                }
+            } else if (event.key === 'Escape') {
+                event.preventDefault();
+                instance.close();
+                trigger.focus();
+            }
+        });
+
+        if (select.id) {
+            const labelEl = document.querySelector(`label[for="${select.id}"]`);
+            labelEl?.addEventListener('click', (event) => {
+                event.preventDefault();
+                instance.open();
+            });
+        }
+    });
+
+    document.addEventListener('click', (event) => {
+        if (!event.target.closest('.searchable-select')) {
+            closeAllSearchable();
+        }
+    });
 });

@@ -50,6 +50,8 @@
             id="category_id"
             name="category_id"
             class="form-select @error('category_id') is-invalid @enderror"
+            data-searchable-select
+            data-search-placeholder="Search category name..."
             required
         >
             <option value="">— Select Category —</option>
