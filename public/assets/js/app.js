@@ -94,7 +94,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
             submitBtn.disabled = true;
             const customLabel = submitBtn.getAttribute('data-loading-text') ?? form.getAttribute('data-loading-text');
-            const label = customLabel !== null ? customLabel : 'Processing...';
+            const defaultLabel = document.documentElement.dataset.processingText || 'Processing...';
+            const label = customLabel !== null ? customLabel : defaultLabel;
             submitBtn.innerHTML = label
                 ? `<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>${label}`
                 : `<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>`;
@@ -238,9 +239,13 @@ document.addEventListener('DOMContentLoaded', () => {
             });
 
             if (matched.length === 0) {
+                const emptyText = select.getAttribute('data-empty-text')
+                    || document.documentElement.dataset.emptySearchText
+                    || 'No matching results found';
                 const empty = document.createElement('div');
                 empty.className = 'searchable-select-empty';
-                empty.innerHTML = '<i class="bi bi-search d-block mb-1 opacity-50"></i>No matching results found';
+                empty.innerHTML = '<i class="bi bi-search d-block mb-1 opacity-50"></i>';
+                empty.appendChild(document.createTextNode(emptyText));
                 list.appendChild(empty);
                 highlightedIndex = -1;
                 return;

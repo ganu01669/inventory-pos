@@ -42,7 +42,7 @@ class CategoryController extends Controller
 
         return redirect()
             ->route('categories.index')
-            ->with('success', 'Category created successfully.');
+            ->with('success', __('Category created successfully.'));
     }
 
     public function edit(Category $category): View
@@ -62,20 +62,20 @@ class CategoryController extends Controller
 
         return redirect()
             ->route('categories.index')
-            ->with('success', 'Category updated successfully.');
+            ->with('success', __('Category updated successfully.'));
     }
 
     public function destroy(Category $category): RedirectResponse
     {
         if ($category->products()->exists()) {
-            return back()->with('error', 'Cannot delete this category because it still has associated products.');
+            return back()->with('error', __('Cannot delete this category because it still has associated products.'));
         }
 
         $category->delete();
 
         return redirect()
             ->route('categories.index')
-            ->with('success', 'Category deleted successfully.');
+            ->with('success', __('Category deleted successfully.'));
     }
 
     private function generateUniqueSlug(string $name, ?int $ignoreId = null): string

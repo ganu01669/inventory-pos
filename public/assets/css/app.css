@@ -401,6 +401,43 @@ body {
     font-size: 0.85rem;
 }
 
+/* Language & Currency Switcher Pill */
+.locale-switcher {
+    gap: 2px;
+}
+
+.locale-btn {
+    border: 0;
+    background: transparent;
+    color: var(--inv-muted);
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 0.28rem 0.62rem;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    cursor: pointer;
+    transition: background-color 0.2s var(--inv-ease), color 0.2s var(--inv-ease), box-shadow 0.2s var(--inv-ease), transform 0.16s var(--inv-ease);
+}
+
+.locale-btn:hover:not(:disabled) {
+    color: var(--inv-text);
+    transform: translateY(-1px);
+}
+
+.locale-btn.active {
+    background: var(--inv-surface);
+    color: var(--inv-primary);
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    cursor: default;
+}
+
+.locale-currency {
+    font-weight: 700;
+    opacity: 0.8;
+}
+
 /* Interactive Tables */
 .table-clean {
     margin-bottom: 0;

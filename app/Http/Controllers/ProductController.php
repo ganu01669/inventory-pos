@@ -7,6 +7,7 @@ use App\Http\Requests\Product\UpdateProductRequest;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\StockMovement;
+use App\Support\Currency;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -42,7 +43,7 @@ class ProductController extends Controller
         if ($categories->isEmpty()) {
             return redirect()
                 ->route('categories.create')
-                ->with('warning', 'Please create at least one category before adding a product.');
+                ->with('warning', __('Please create at least one category before adding a product.'));
         }
 
         return view('products.create', compact('categories'));
@@ -51,7 +52,10 @@ class ProductController extends Controller
     public function store(StoreProductRequest $request): RedirectResponse
     {
         DB::transaction(function () use ($request) {
-            $product = Product::create($request->validated());
+            $validated = $request->validated();
+            $validated['price'] = Currency::toBaseUsd($validated['price']);
+
+            $product = Product::create($validated);
 
             if ($product->stock > 0) {
                 StockMovement::create([
@@ -68,7 +72,7 @@ class ProductController extends Controller
 
         return redirect()
             ->route('products.index')
-            ->with('success', 'Product created successfully.');
+            ->with('success', __('Product created successfully.'));
     }
 
     public function show(Product $product): View
@@ -93,11 +97,14 @@ class ProductController extends Controller
 
     public function update(UpdateProductRequest $request, Product $product): RedirectResponse
     {
-        $product->update($request->validated());
+        $validated = $request->validated();
+        $validated['price'] = Currency::toBaseUsd($validated['price']);
+
+        $product->update($validated);
 
         return redirect()
             ->route('products.index')
-            ->with('success', 'Product updated successfully.');
+            ->with('success', __('Product updated successfully.'));
     }
 
     public function destroy(Product $product): RedirectResponse
@@ -106,6 +113,6 @@ class ProductController extends Controller
 
         return redirect()
             ->route('products.index')
-            ->with('success', 'Product deleted successfully.');
+            ->with('success', __('Product deleted successfully.'));
     }
 }

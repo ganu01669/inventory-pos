@@ -44,7 +44,7 @@ class StockMovementController extends Controller
         if ($products->isEmpty()) {
             return redirect()
                 ->route('products.create')
-                ->with('warning', 'Please create at least one product before recording stock movements.');
+                ->with('warning', __('Please create at least one product before recording stock movements.'));
         }
 
         $selectedProductId = $request->query('product_id', '');
@@ -65,7 +65,11 @@ class StockMovementController extends Controller
 
             if ($validated['type'] === StockMovement::TYPE_OUT && $quantity > $product->stock) {
                 throw ValidationException::withMessages([
-                    'quantity' => "Insufficient stock. Available stock for {$product->name} is {$product->stock} {$product->unit}.",
+                    'quantity' => __('Insufficient stock. Available stock for :product is :stock :unit.', [
+                        'product' => $product->name,
+                        'stock' => $product->stock,
+                        'unit' => $product->unit,
+                    ]),
                 ]);
             }
 
@@ -86,10 +90,12 @@ class StockMovementController extends Controller
             ]);
         });
 
-        $actionLabel = $validated['type'] === StockMovement::TYPE_IN ? 'Stock In' : 'Stock Out';
+        $message = $validated['type'] === StockMovement::TYPE_IN
+            ? __('Stock In recorded successfully and product stock has been updated.')
+            : __('Stock Out recorded successfully and product stock has been updated.');
 
         return redirect()
             ->route('stock-movements.index')
-            ->with('success', "{$actionLabel} recorded successfully and product stock has been updated.");
+            ->with('success', $message);
     }
 }

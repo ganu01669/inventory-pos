@@ -26,7 +26,7 @@ class Product extends Model
     protected function casts(): array
     {
         return [
-            'price' => 'decimal:2',
+            'price' => 'decimal:6',
             'stock' => 'integer',
             'min_stock' => 'integer',
         ];

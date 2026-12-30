@@ -26,7 +26,7 @@ class AuthController extends Controller
             return back()
                 ->withInput($request->only('email', 'remember'))
                 ->withErrors([
-                    'email' => 'The provided credentials do not match our records.',
+                    'email' => __('The provided credentials do not match our records.'),
                 ]);
         }
 
@@ -34,7 +34,7 @@ class AuthController extends Controller
 
         return redirect()
             ->intended(route('dashboard'))
-            ->with('success', 'Welcome back, '.Auth::user()->name.'!');
+            ->with('success', __('Welcome back, :name!', ['name' => Auth::user()->name]));
     }
 
     public function showRegister(): View
@@ -55,7 +55,7 @@ class AuthController extends Controller
 
         return redirect()
             ->route('dashboard')
-            ->with('success', 'Account created successfully. Welcome aboard!');
+            ->with('success', __('Account created successfully. Welcome aboard!'));
     }
 
     public function logout(Request $request): RedirectResponse
@@ -67,6 +67,6 @@ class AuthController extends Controller
 
         return redirect()
             ->route('login')
-            ->with('success', 'You have been signed out safely.');
+            ->with('success', __('You have been signed out safely.'));
     }
 }

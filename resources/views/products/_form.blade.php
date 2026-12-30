@@ -1,11 +1,16 @@
 @php
     $isEdit = isset($product);
+    $defaultPrice = $isEdit
+        ? (\App\Support\Currency::isIdr()
+            ? (string) (int) \App\Support\Currency::toDisplayAmount($product->price)
+            : number_format((float) $product->price, 2, '.', ''))
+        : (\App\Support\Currency::isIdr() ? '0' : '0.00');
 @endphp
 
 <div class="row g-3">
     <div class="col-12 col-md-8">
         <label for="name" class="form-label small fw-semibold">
-            Product Name <span class="text-danger">*</span>
+            {{ __('Product Name') }} <span class="text-danger">*</span>
         </label>
         <input
             type="text"
@@ -25,7 +30,7 @@
 
     <div class="col-12 col-md-4">
         <label for="sku" class="form-label small fw-semibold">
-            SKU Code <span class="text-danger">*</span>
+            {{ __('SKU Code') }} <span class="text-danger">*</span>
         </label>
         <input
             type="text"
@@ -44,17 +49,17 @@
 
     <div class="col-12 col-md-6">
         <label for="category_id" class="form-label small fw-semibold">
-            Category <span class="text-danger">*</span>
+            {{ __('Category') }} <span class="text-danger">*</span>
         </label>
         <select
             id="category_id"
             name="category_id"
             class="form-select @error('category_id') is-invalid @enderror"
             data-searchable-select
-            data-search-placeholder="Search category name..."
+            data-search-placeholder="{{ __('Search category name...') }}"
             required
         >
-            <option value="">— Select Category —</option>
+            <option value="">{{ __('— Select Category —') }}</option>
             @foreach ($categories as $category)
                 <option
                     value="{{ $category->id }}"
@@ -71,7 +76,7 @@
 
     <div class="col-12 col-sm-6 col-md-3">
         <label for="unit" class="form-label small fw-semibold">
-            Unit <span class="text-danger">*</span>
+            {{ __('Unit') }} <span class="text-danger">*</span>
         </label>
         <input
             type="text"
@@ -99,17 +104,17 @@
 
     <div class="col-12 col-sm-6 col-md-3">
         <label for="price" class="form-label small fw-semibold">
-            Unit Price ($) <span class="text-danger">*</span>
+            {{ __('Unit Price') }} ({{ \App\Support\Currency::code() }}) <span class="text-danger">*</span>
         </label>
         <div class="input-group">
-            <span class="input-group-text bg-light text-muted">$</span>
+            <span class="input-group-text bg-light text-muted fw-semibold">{{ \App\Support\Currency::symbol() }}</span>
             <input
                 type="number"
-                step="0.01"
+                step="{{ \App\Support\Currency::inputStep() }}"
                 min="0"
                 id="price"
                 name="price"
-                value="{{ old('price', $product->price ?? '0.00') }}"
+                value="{{ old('price', $defaultPrice) }}"
                 class="form-control @error('price') is-invalid @enderror"
                 required
             >
@@ -117,12 +122,15 @@
                 <div class="invalid-feedback">{{ $message }}</div>
             @enderror
         </div>
+        <div class="form-text" style="font-size: 0.74rem;">
+            {{ __('Exchange basis: $1 = Rp :rate', ['rate' => \App\Support\Currency::formatNumber(\App\Support\Currency::rate())]) }}
+        </div>
     </div>
 
     <div class="col-12 col-sm-6">
         @if (! $isEdit)
             <label for="stock" class="form-label small fw-semibold">
-                Initial Stock <span class="text-danger">*</span>
+                {{ __('Initial Stock') }} <span class="text-danger">*</span>
             </label>
             <input
                 type="number"
@@ -136,24 +144,24 @@
             @error('stock')
                 <div class="invalid-feedback">{{ $message }}</div>
             @else
-                <div class="form-text">If greater than 0, an initial Stock In log will be recorded automatically.</div>
+                <div class="form-text">{{ __('If greater than 0, an initial Stock In log will be recorded automatically.') }}</div>
             @enderror
         @else
-            <label class="form-label small fw-semibold">Current Stock</label>
+            <label class="form-label small fw-semibold">{{ __('Current Stock') }}</label>
             <input
                 type="text"
-                value="{{ $product->stock }} {{ $product->unit }}"
+                value="{{ \App\Support\Currency::formatNumber($product->stock) }} {{ $product->unit }}"
                 class="form-control bg-light"
                 readonly
                 disabled
             >
-            <div class="form-text">Adjustments are recorded through Stock Movements for audit accuracy.</div>
+            <div class="form-text">{{ __('Adjustments are recorded through Stock Movements for audit accuracy.') }}</div>
         @endif
     </div>
 
     <div class="col-12 col-sm-6">
         <label for="min_stock" class="form-label small fw-semibold">
-            Minimum Stock Alert <span class="text-danger">*</span>
+            {{ __('Minimum Stock Alert') }} <span class="text-danger">*</span>
         </label>
         <input
             type="number"
@@ -167,19 +175,19 @@
         @error('min_stock')
             <div class="invalid-feedback">{{ $message }}</div>
         @else
-            <div class="form-text">Triggers a Low Stock alert when stock reaches or falls below this level.</div>
+            <div class="form-text">{{ __('Triggers a Low Stock alert when stock reaches or falls below this level.') }}</div>
         @enderror
     </div>
 
     <div class="col-12">
-        <label for="description" class="form-label small fw-semibold">Description</label>
+        <label for="description" class="form-label small fw-semibold">{{ __('Description') }}</label>
         <textarea
             id="description"
             name="description"
             rows="3"
             maxlength="1000"
             class="form-control @error('description') is-invalid @enderror"
-            placeholder="Optional specifications, storage location, or notes..."
+            placeholder="{{ __('Optional specifications, storage location, or notes...') }}"
         >{{ old('description', $product->description ?? '') }}</textarea>
         @error('description')
             <div class="invalid-feedback">{{ $message }}</div>
@@ -189,9 +197,9 @@
 
 <div class="d-flex align-items-center justify-content-end gap-2 pt-3 mt-4 border-top">
     <a href="{{ route('products.index') }}" class="btn btn-light border px-3">
-        Cancel
+        {{ __('Cancel') }}
     </a>
-    <button type="submit" class="btn btn-primary px-4" data-loading-text="Saving...">
-        <i class="bi bi-check2 me-1"></i>{{ $submitLabel ?? 'Save Product' }}
+    <button type="submit" class="btn btn-primary px-4" data-loading-text="{{ __('Saving...') }}">
+        <i class="bi bi-check2 me-1"></i>{{ $submitLabel ?? __('Save Product') }}
     </button>
 </div>

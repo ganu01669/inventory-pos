@@ -1,8 +1,8 @@
 @extends('layouts.app')
 
-@section('title', 'Dashboard')
-@section('page_title', 'Inventory Overview')
-@section('page_subtitle', 'Real-time summary of stock levels and recent warehouse activity.')
+@section('title', __('Dashboard'))
+@section('page_title', __('Inventory Overview'))
+@section('page_subtitle', __('Real-time summary of stock levels, valuation, and recent warehouse activity.'))
 
 @section('content')
     <!-- Summary KPI Cards -->
@@ -11,8 +11,8 @@
             <div class="card-clean stat-card p-3 h-100">
                 <div class="d-flex align-items-center justify-content-between">
                     <div>
-                        <div class="text-muted small fw-medium mb-1">Total Categories</div>
-                        <div class="h3 fw-bold mb-0">{{ number_format($stats['categories']) }}</div>
+                        <div class="text-muted small fw-medium mb-1">{{ __('Total Categories') }}</div>
+                        <div class="h3 fw-bold mb-0">{{ \App\Support\Currency::formatNumber($stats['categories']) }}</div>
                     </div>
                     <div class="stat-icon badge-soft-primary">
                         <i class="bi bi-tags-fill"></i>
@@ -25,8 +25,8 @@
             <div class="card-clean stat-card p-3 h-100">
                 <div class="d-flex align-items-center justify-content-between">
                     <div>
-                        <div class="text-muted small fw-medium mb-1">Total Products</div>
-                        <div class="h3 fw-bold mb-0">{{ number_format($stats['products']) }}</div>
+                        <div class="text-muted small fw-medium mb-1">{{ __('Total Products') }}</div>
+                        <div class="h3 fw-bold mb-0">{{ \App\Support\Currency::formatNumber($stats['products']) }}</div>
                     </div>
                     <div class="stat-icon bg-info bg-opacity-10 text-info">
                         <i class="bi bi-boxes"></i>
@@ -39,11 +39,14 @@
             <div class="card-clean stat-card p-3 h-100">
                 <div class="d-flex align-items-center justify-content-between">
                     <div>
-                        <div class="text-muted small fw-medium mb-1">Units in Stock</div>
-                        <div class="h3 fw-bold mb-0">{{ number_format($stats['total_stock']) }}</div>
+                        <div class="text-muted small fw-medium mb-1">{{ __('Units in Stock') }}</div>
+                        <div class="h3 fw-bold mb-0">{{ \App\Support\Currency::formatNumber($stats['total_stock']) }}</div>
+                        <div class="text-muted small mt-1">
+                            {{ __('Value') }}: <span class="fw-semibold text-dark">{{ \App\Support\Currency::format($stats['total_value']) }}</span>
+                        </div>
                     </div>
                     <div class="stat-icon badge-soft-success">
-                        <i class="bi bi-check2-circle"></i>
+                        <i class="bi bi-cash-stack"></i>
                     </div>
                 </div>
             </div>
@@ -53,9 +56,9 @@
             <div class="card-clean stat-card p-3 h-100">
                 <div class="d-flex align-items-center justify-content-between">
                     <div>
-                        <div class="text-muted small fw-medium mb-1">Low Stock Items</div>
+                        <div class="text-muted small fw-medium mb-1">{{ __('Low Stock Items') }}</div>
                         <div class="h3 fw-bold mb-0 {{ $stats['low_stock'] > 0 ? 'text-danger' : '' }}">
-                            {{ number_format($stats['low_stock']) }}
+                            {{ \App\Support\Currency::formatNumber($stats['low_stock']) }}
                         </div>
                     </div>
                     <div class="stat-icon {{ $stats['low_stock'] > 0 ? 'badge-soft-danger' : 'badge-soft-warning' }}">
@@ -72,11 +75,11 @@
             <div class="card-clean h-100 overflow-hidden">
                 <div class="p-3 px-4 border-bottom d-flex align-items-center justify-content-between">
                     <div>
-                        <h2 class="h6 fw-bold mb-0">Low Stock Watchlist</h2>
-                        <small class="text-muted">Items at or below minimum threshold</small>
+                        <h2 class="h6 fw-bold mb-0">{{ __('Low Stock Watchlist') }}</h2>
+                        <small class="text-muted">{{ __('Items at or below minimum threshold') }}</small>
                     </div>
                     @if (Route::has('products.index'))
-                        <a href="{{ route('products.index') }}" class="btn btn-light btn-sm border">View All</a>
+                        <a href="{{ route('products.index', ['status' => 'low']) }}" class="btn btn-light btn-sm border">{{ __('View All') }}</a>
                     @endif
                 </div>
 
@@ -84,8 +87,8 @@
                     <table class="table table-clean">
                         <thead>
                             <tr>
-                                <th>Product</th>
-                                <th class="text-end">Current / Min</th>
+                                <th>{{ __('Product') }}</th>
+                                <th class="text-end">{{ __('Current / Min') }}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -99,7 +102,7 @@
                                     </td>
                                     <td class="text-end">
                                         <span class="badge badge-soft-danger rounded-pill px-2 py-1">
-                                            {{ $product->stock }} / {{ $product->min_stock }} {{ $product->unit }}
+                                            {{ \App\Support\Currency::formatNumber($product->stock) }} / {{ \App\Support\Currency::formatNumber($product->min_stock) }} {{ $product->unit }}
                                         </span>
                                     </td>
                                 </tr>
@@ -107,7 +110,7 @@
                                 <tr>
                                     <td colspan="2" class="text-center py-4 text-muted">
                                         <i class="bi bi-shield-check text-success fs-4 d-block mb-1"></i>
-                                        All products are above minimum stock thresholds.
+                                        {{ __('All products are above minimum stock thresholds.') }}
                                     </td>
                                 </tr>
                             @endforelse
@@ -122,11 +125,11 @@
             <div class="card-clean h-100 overflow-hidden">
                 <div class="p-3 px-4 border-bottom d-flex align-items-center justify-content-between">
                     <div>
-                        <h2 class="h6 fw-bold mb-0">Recent Stock Movements</h2>
-                        <small class="text-muted">Latest incoming and outgoing inventory logs</small>
+                        <h2 class="h6 fw-bold mb-0">{{ __('Recent Stock Movements') }}</h2>
+                        <small class="text-muted">{{ __('Latest incoming and outgoing inventory logs') }}</small>
                     </div>
                     @if (Route::has('stock-movements.index'))
-                        <a href="{{ route('stock-movements.index') }}" class="btn btn-light btn-sm border">History</a>
+                        <a href="{{ route('stock-movements.index') }}" class="btn btn-light btn-sm border">{{ __('History') }}</a>
                     @endif
                 </div>
 
@@ -134,18 +137,18 @@
                     <table class="table table-clean">
                         <thead>
                             <tr>
-                                <th>Date</th>
-                                <th>Product</th>
-                                <th>Type</th>
-                                <th class="text-end">Qty</th>
-                                <th>By</th>
+                                <th>{{ __('Date') }}</th>
+                                <th>{{ __('Product') }}</th>
+                                <th>{{ __('Type') }}</th>
+                                <th class="text-end">{{ __('Qty') }}</th>
+                                <th>{{ __('By') }}</th>
                             </tr>
                         </thead>
                         <tbody>
                             @forelse ($recentMovements as $movement)
                                 <tr>
                                     <td class="text-muted small text-nowrap">
-                                        {{ $movement->movement_date->format('d M Y') }}
+                                        {{ $movement->movement_date->translatedFormat('d M Y') }}
                                     </td>
                                     <td>
                                         <div class="fw-medium text-dark">{{ $movement->product?->name }}</div>
@@ -154,25 +157,25 @@
                                     <td>
                                         @if ($movement->type === 'in')
                                             <span class="badge badge-soft-success rounded-pill px-2 py-1">
-                                                <i class="bi bi-arrow-down-left me-1"></i>Stock In
+                                                <i class="bi bi-arrow-down-left me-1"></i>{{ __('Stock In') }}
                                             </span>
                                         @else
                                             <span class="badge badge-soft-warning rounded-pill px-2 py-1">
-                                                <i class="bi bi-arrow-up-right me-1"></i>Stock Out
+                                                <i class="bi bi-arrow-up-right me-1"></i>{{ __('Stock Out') }}
                                             </span>
                                         @endif
                                     </td>
                                     <td class="text-end fw-semibold text-nowrap">
-                                        {{ $movement->type === 'in' ? '+' : '-' }}{{ $movement->quantity }}
+                                        {{ $movement->type === 'in' ? '+' : '-' }}{{ \App\Support\Currency::formatNumber($movement->quantity) }}
                                     </td>
                                     <td class="text-muted small text-nowrap">
-                                        {{ $movement->user?->name ?? 'System' }}
+                                        {{ $movement->user?->name ?? __('System') }}
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
                                     <td colspan="5" class="text-center py-4 text-muted">
-                                        No stock movements recorded yet.
+                                        {{ __('No stock movements recorded yet.') }}
                                     </td>
                                 </tr>
                             @endforelse

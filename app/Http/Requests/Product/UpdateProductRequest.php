@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Product;
 
+use App\Support\Currency;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -26,6 +27,8 @@ class UpdateProductRequest extends FormRequest
      */
     public function rules(): array
     {
+        $maxPrice = Currency::isIdr() ? 999999999999 : 9999999999.99;
+
         return [
             'category_id' => ['required', 'integer', 'exists:categories,id'],
             'sku' => [
@@ -36,7 +39,7 @@ class UpdateProductRequest extends FormRequest
             ],
             'name' => ['required', 'string', 'max:150'],
             'unit' => ['required', 'string', 'max:30'],
-            'price' => ['required', 'numeric', 'min:0', 'max:9999999999.99'],
+            'price' => ['required', 'numeric', 'min:0', "max:{$maxPrice}"],
             'min_stock' => ['required', 'integer', 'min:0', 'max:1000000'],
             'description' => ['nullable', 'string', 'max:1000'],
         ];

@@ -1,12 +1,12 @@
 @extends('layouts.app')
 
-@section('title', 'Record Stock Movement')
-@section('page_title', 'Record Stock Movement')
-@section('page_subtitle', 'Log incoming stock replenishment or outgoing item usage.')
+@section('title', __('Record Stock Movement'))
+@section('page_title', __('Record Stock Movement'))
+@section('page_subtitle', __('Log incoming stock replenishment or outgoing item usage.'))
 
 @section('page_actions')
     <a href="{{ route('stock-movements.index') }}" class="btn btn-light btn-sm border px-3">
-        <i class="bi bi-arrow-left me-1"></i>Back to History
+        <i class="bi bi-arrow-left me-1"></i>{{ __('Back to History') }}
     </a>
 @endsection
 
@@ -51,7 +51,7 @@
                     <!-- Movement Type Selector -->
                     <div class="mb-4">
                         <label class="form-label small fw-semibold d-block">
-                            Movement Type <span class="text-danger">*</span>
+                            {{ __('Movement Type') }} <span class="text-danger">*</span>
                         </label>
                         <div class="row g-3">
                             <div class="col-12 col-sm-6">
@@ -68,8 +68,8 @@
                                         <i class="bi bi-arrow-down-left"></i>
                                     </span>
                                     <div>
-                                        <div class="fw-bold text-dark">Stock In</div>
-                                        <div class="text-muted small">Add incoming items to stock</div>
+                                        <div class="fw-bold text-dark">{{ __('Stock In') }}</div>
+                                        <div class="text-muted small">{{ __('Add incoming items to stock') }}</div>
                                     </div>
                                 </label>
                             </div>
@@ -88,8 +88,8 @@
                                         <i class="bi bi-arrow-up-right"></i>
                                     </span>
                                     <div>
-                                        <div class="fw-bold text-dark">Stock Out</div>
-                                        <div class="text-muted small">Deduct outgoing items</div>
+                                        <div class="fw-bold text-dark">{{ __('Stock Out') }}</div>
+                                        <div class="text-muted small">{{ __('Deduct outgoing items') }}</div>
                                     </div>
                                 </label>
                             </div>
@@ -103,28 +103,28 @@
                         <!-- Product Select -->
                         <div class="col-12">
                             <label for="product_id" class="form-label small fw-semibold">
-                                Product <span class="text-danger">*</span>
+                                {{ __('Product') }} <span class="text-danger">*</span>
                             </label>
                             <select
                                 id="product_id"
                                 name="product_id"
                                 class="form-select @error('product_id') is-invalid @enderror"
                                 data-searchable-select
-                                data-search-placeholder="Search product name or SKU..."
+                                data-search-placeholder="{{ __('Search product name or SKU...') }}"
                                 required
                             >
-                                <option value="">— Select Product —</option>
+                                <option value="">{{ __('— Select Product —') }}</option>
                                 @foreach ($products as $product)
                                     <option
                                         value="{{ $product->id }}"
                                         data-code="{{ $product->sku }}"
                                         data-label="{{ $product->name }}"
-                                        data-meta="Avail: {{ $product->stock }} {{ $product->unit }}"
+                                        data-meta="{{ __('Stock') }}: {{ \App\Support\Currency::formatNumber($product->stock) }} {{ $product->unit }}"
                                         data-stock="{{ $product->stock }}"
                                         data-unit="{{ $product->unit }}"
                                         {{ (string) $currentProductId === (string) $product->id ? 'selected' : '' }}
                                     >
-                                        [{{ $product->sku }}] {{ $product->name }} — Available: {{ $product->stock }} {{ $product->unit }}
+                                        [{{ $product->sku }}] {{ $product->name }} — {{ __('Available') }}: {{ $product->stock }} {{ $product->unit }}
                                     </option>
                                 @endforeach
                             </select>
@@ -136,7 +136,7 @@
                         <!-- Quantity -->
                         <div class="col-12 col-sm-6">
                             <label for="quantity" class="form-label small fw-semibold">
-                                Quantity <span class="text-danger">*</span>
+                                {{ __('Quantity') }} <span class="text-danger">*</span>
                             </label>
                             <input
                                 type="number"
@@ -155,7 +155,7 @@
                         <!-- Date -->
                         <div class="col-12 col-sm-6">
                             <label for="movement_date" class="form-label small fw-semibold">
-                                Movement Date <span class="text-danger">*</span>
+                                {{ __('Movement Date') }} <span class="text-danger">*</span>
                             </label>
                             <input
                                 type="date"
@@ -171,23 +171,23 @@
                         </div>
 
                         <!-- Live Stock Projection Banner -->
-                        <div class="col-12 d-none" id="stockPreviewBox">
+                        <div class="col-12 d-none" id="stockPreviewBox" data-insufficient-text="{{ __('Insufficient stock!') }}">
                             <div class="rounded-3 p-2 px-3 bg-light border d-flex flex-wrap align-items-center justify-content-between gap-2 small">
-                                <span class="text-muted">Projected Stock Balance:</span>
+                                <span class="text-muted">{{ __('Projected Stock Balance') }}:</span>
                                 <span class="fw-semibold" id="stockPreviewText">—</span>
                             </div>
                         </div>
 
                         <!-- Reference -->
                         <div class="col-12">
-                            <label for="reference" class="form-label small fw-semibold">Reference Number</label>
+                            <label for="reference" class="form-label small fw-semibold">{{ __('Reference Number') }}</label>
                             <input
                                 type="text"
                                 id="reference"
                                 name="reference"
                                 value="{{ old('reference') }}"
                                 class="form-control text-uppercase @error('reference') is-invalid @enderror"
-                                placeholder="e.g. PO-2026-025 or REQ-2026-010 (optional)"
+                                placeholder="{{ __('e.g. PO-2026-025 or REQ-2026-010 (optional)') }}"
                                 maxlength="100"
                             >
                             @error('reference')
@@ -197,14 +197,14 @@
 
                         <!-- Notes -->
                         <div class="col-12">
-                            <label for="notes" class="form-label small fw-semibold">Notes</label>
+                            <label for="notes" class="form-label small fw-semibold">{{ __('Notes') }}</label>
                             <textarea
                                 id="notes"
                                 name="notes"
                                 rows="3"
                                 maxlength="500"
                                 class="form-control @error('notes') is-invalid @enderror"
-                                placeholder="Optional reason, supplier, or department details..."
+                                placeholder="{{ __('Optional reason, supplier, or department details...') }}"
                             >{{ old('notes') }}</textarea>
                             @error('notes')
                                 <div class="invalid-feedback">{{ $message }}</div>
@@ -214,10 +214,10 @@
 
                     <div class="d-flex align-items-center justify-content-end gap-2 pt-3 mt-4 border-top">
                         <a href="{{ route('stock-movements.index') }}" class="btn btn-light border px-3">
-                            Cancel
+                            {{ __('Cancel') }}
                         </a>
-                        <button type="submit" class="btn btn-primary px-4" data-loading-text="Recording...">
-                            <i class="bi bi-check2-circle me-1"></i>Record Movement
+                        <button type="submit" class="btn btn-primary px-4" data-loading-text="{{ __('Recording...') }}">
+                            <i class="bi bi-check2-circle me-1"></i>{{ __('Record Movement') }}
                         </button>
                     </div>
                 </form>
@@ -234,6 +234,7 @@
         const typeInputs = document.querySelectorAll('input[name="type"]');
         const previewBox = document.getElementById('stockPreviewBox');
         const previewText = document.getElementById('stockPreviewText');
+        const insufficientLabel = previewBox?.dataset.insufficientText || 'Insufficient stock!';
 
         const updatePreview = () => {
             const selectedOption = productSelect?.selectedOptions[0];
@@ -251,7 +252,7 @@
             previewBox?.classList.remove('d-none');
             if (projected < 0) {
                 previewText.className = 'fw-bold text-danger';
-                previewText.textContent = `${currentStock} ${unit} → ${projected} ${unit} (Insufficient stock!)`;
+                previewText.textContent = `${currentStock} ${unit} → ${projected} ${unit} (${insufficientLabel})`;
             } else {
                 previewText.className = 'fw-bold text-dark';
                 previewText.textContent = `${currentStock} ${unit} → ${projected} ${unit}`;

@@ -15,6 +15,7 @@ class DashboardController extends Controller
             'categories' => Category::count(),
             'products' => Product::count(),
             'total_stock' => (int) Product::sum('stock'),
+            'total_value' => (float) Product::selectRaw('COALESCE(SUM(stock * price), 0) as total')->value('total'),
             'low_stock' => Product::whereColumn('stock', '<=', 'min_stock')->count(),
         ];
 

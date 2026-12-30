@@ -1,12 +1,12 @@
 @extends('layouts.app')
 
-@section('title', 'Edit Category')
-@section('page_title', 'Edit Category')
-@section('page_subtitle', 'Update category details and description.')
+@section('title', __('Edit Category'))
+@section('page_title', __('Edit Category'))
+@section('page_subtitle', __('Update category details and description.'))
 
 @section('page_actions')
     <a href="{{ route('categories.index') }}" class="btn btn-light btn-sm border px-3">
-        <i class="bi bi-arrow-left me-1"></i>Back to List
+        <i class="bi bi-arrow-left me-1"></i>{{ __('Back to List') }}
     </a>
 @endsection
 
@@ -17,7 +17,7 @@
                 <form action="{{ route('categories.update', $category) }}" method="POST" novalidate>
                     @csrf
                     @method('PUT')
-                    @include('categories._form', ['submitLabel' => 'Update Category'])
+                    @include('categories._form', ['submitLabel' => __('Update Category')])
                 </form>
             </div>
         </div>
