@@ -1,0 +1,53 @@
+<?php
+
+return [
+    'accepted' => 'Kolom :attribute harus diterima.',
+    'boolean' => 'Kolom :attribute harus bernilai benar atau salah.',
+    'confirmed' => 'Konfirmasi :attribute tidak cocok.',
+    'date' => 'Kolom :attribute harus berupa tanggal yang valid.',
+    'email' => 'Kolom :attribute harus berupa alamat email yang valid.',
+    'exists' => ':Attribute yang dipilih tidak valid.',
+    'in' => ':Attribute yang dipilih tidak valid.',
+    'integer' => 'Kolom :attribute harus berupa bilangan bulat.',
+    'max' => [
+        'numeric' => 'Kolom :attribute tidak boleh lebih besar dari :max.',
+        'string' => 'Kolom :attribute tidak boleh lebih dari :max karakter.',
+    ],
+    'min' => [
+        'numeric' => 'Kolom :attribute minimal harus :min.',
+        'string' => 'Kolom :attribute minimal harus :min karakter.',
+    ],
+    'numeric' => 'Kolom :attribute harus berupa angka.',
+    'password' => [
+        'letters' => 'Kolom :attribute harus mengandung minimal satu huruf.',
+        'mixed' => 'Kolom :attribute harus mengandung minimal satu huruf besar dan satu huruf kecil.',
+        'numbers' => 'Kolom :attribute harus mengandung minimal satu angka.',
+        'symbols' => 'Kolom :attribute harus mengandung minimal satu simbol.',
+    ],
+    'required' => 'Kolom :attribute wajib diisi.',
+    'string' => 'Kolom :attribute harus berupa teks.',
+    'unique' => ':Attribute sudah digunakan.',
+
+    'attributes' => [
+        'name' => 'nama',
+        'email' => 'alamat email',
+        'password' => 'kata sandi',
+        'password_confirmation' => 'konfirmasi kata sandi',
+        'description' => 'deskripsi',
+        'category_id' => 'kategori',
+        'sku' => 'kode SKU',
+        'unit' => 'satuan',
+        'price' => 'harga satuan',
+        'stock' => 'stok awal',
+        'min_stock' => 'batas stok minimum',
+        'product_id' => 'produk',
+        'type' => 'tipe pergerakan',
+        'quantity' => 'jumlah',
+        'movement_date' => 'tanggal transaksi',
+        'reference' => 'nomor referensi',
+        'notes' => 'catatan',
+        'rate' => 'nominal kurs',
+        'effective_date' => 'tanggal berlaku',
+        'is_active' => 'status aktif',
+    ],
+];
