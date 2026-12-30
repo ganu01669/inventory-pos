@@ -93,8 +93,11 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!submitBtn || submitBtn.disabled) return;
 
             submitBtn.disabled = true;
-            const label = submitBtn.getAttribute('data-loading-text') || 'Processing...';
-            submitBtn.innerHTML = `<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>${label}`;
+            const customLabel = submitBtn.getAttribute('data-loading-text') ?? form.getAttribute('data-loading-text');
+            const label = customLabel !== null ? customLabel : 'Processing...';
+            submitBtn.innerHTML = label
+                ? `<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>${label}`
+                : `<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>`;
         });
     });
 
