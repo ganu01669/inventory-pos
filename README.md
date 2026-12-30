@@ -1,58 +1,201 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Mini Inventory Management
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A lightweight, modern web-based **Mini Inventory Management** application built with **Laravel** and **Bootstrap 5**. Designed for clarity, fast performance, smooth micro-interactions, and clean MVC architecture without heavy frontend dependencies.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Key Features
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- **User Authentication**
+  - Session-based **Sign In**, **Create Account (Register)**, and **Sign Out** with Form Request validation, password visibility toggle, and `auth` / `guest` route protection.
+- **Real-Time Inventory Dashboard**
+  - KPI summary cards for **Total Categories**, **Total Products**, **Units in Stock & Total Valuation**, and **Low Stock Items**.
+  - **Low Stock Watchlist** highlighting items at or below their minimum stock threshold, alongside **Recent Stock Movements**.
+- **Category Management (CRUD)**
+  - Create, update, and delete product categories with automatic unique `slug` generation.
+  - Search by category name or description, Bootstrap 5 pagination, product count badges, and foreign-key deletion protection when a category still has products.
+- **Product Management (CRUD)**
+  - Manage SKU codes (automatically normalized to uppercase), searchable category selection, unit suggestions, unit pricing, stock valuation, and minimum stock alert thresholds.
+  - Multi-criteria filtering (search by name/SKU, filter by category, filter by stock status: *Low Stock* / *Out of Stock*) with query-string-preserving pagination.
+  - Dedicated **Product Details** page displaying item specifications and chronological stock movement history.
+  - Automatic initial *Stock In* audit entry when creating a product with initial stock greater than zero.
+- **Stock In & Stock Out Tracking**
+  - Record incoming stock replenishments (**Stock In**) and outgoing deductions (**Stock Out**) with reference numbers, dates, and notes.
+  - Atomic stock updates using `DB::transaction()` and `lockForUpdate()` row locking, with server-side and live client-side validation preventing negative stock balances.
+  - Searchable product selector (by name or SKU) with live **Projected Stock Balance** calculation, plus history filtering and pagination.
+- **Bilingual Localization (EN / ID) & Exchange Rate Master Data**
+  - Instant top-bar toggle between **English (`EN · $`)** and **Bahasa Indonesia (`ID · Rp`)**, translating all menus, forms, flash alerts, pagination, validation messages, dates, and error pages.
+  - Automatic currency formatting and bidirectional conversion between **US Dollar (`$1,250.50`)** and **Indonesian Rupiah (`Rp 20.008.000`)**.
+  - Dedicated **Exchange Rates Master Data** module (`USD → IDR`) featuring CRUD management, one-click active rate switching, and an interactive two-way currency calculator.
+- **Lightweight Micro-Animations & Custom Error Pages**
+  - Zero-dependency CSS & Vanilla JS enhancements: staggered card entrances, tactile button ripples, double-submit prevention spinners, custom searchable dropdowns with keyboard navigation, and animated confirmation modals.
+  - Clean, user-friendly custom error views for `403`, `404`, `419`, `500`, and `503` HTTP responses.
+- **Realistic Database Seeders**
+  - Pre-configured seeders generating 2 demo user accounts, default active exchange rate, 5 inventory categories, **20 realistic products** (including low-stock items), and synchronized initial stock movement records.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## Tech Stack
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- **Backend:** PHP 8.3+, Laravel 13
+- **Frontend:** Blade Templates, Bootstrap 5.3, Bootstrap Icons, Vanilla CSS & JavaScript
+- **Database:** MySQL / MariaDB (or SQLite)
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+---
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## Project Structure Highlights
 
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```text
+app/
+├── Http/
+│   ├── Controllers/
+│   │   ├── AuthController.php
+│   │   ├── CategoryController.php
+│   │   ├── DashboardController.php
+│   │   ├── ExchangeRateController.php
+│   │   ├── LocaleController.php
+│   │   ├── ProductController.php
+│   │   └── StockMovementController.php
+│   ├── Middleware/
+│   │   └── SetLocale.php
+│   └── Requests/
+│       ├── Auth/            (LoginRequest, RegisterRequest)
+│       ├── Category/        (StoreCategoryRequest, UpdateCategoryRequest)
+│       ├── ExchangeRate/    (StoreExchangeRateRequest, UpdateExchangeRateRequest)
+│       ├── Product/         (StoreProductRequest, UpdateProductRequest)
+│       └── StockMovement/   (StoreStockMovementRequest)
+├── Models/
+│   ├── Category.php
+│   ├── ExchangeRate.php
+│   ├── Product.php
+│   ├── StockMovement.php
+│   └── User.php
+└── Support/
+    └── Currency.php
+database/
+├── migrations/              (Users, Categories, Products, Stock Movements, Exchange Rates)
+└── seeders/                 (User, ExchangeRate, Category, 20 realistic Products, StockMovement)
+lang/
+├── id/                      (Indonesian validation & pagination messages)
+└── id.json                  (Indonesian UI translations)
+public/assets/
+├── css/app.css              (Modern theme & GPU-accelerated transitions)
+└── js/app.js                (Ripples, searchable selects, modals, form guards)
+resources/views/
+├── auth/                    (Login & Register)
+├── categories/              (Index, Create, Edit, Form partial)
+├── dashboard/               (KPI overview, watchlist, recent movements)
+├── errors/                  (403, 404, 419, 500, 503 custom pages)
+├── exchange-rates/          (Master exchange rate CRUD & simulator)
+├── layouts/                 (Authenticated app shell & guest layout)
+├── partials/                (Flash alerts & language/currency switcher)
+├── products/                (Index, Create, Edit, Show, Form partial)
+└── stock-movements/         (History list & live-preview entry form)
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+---
 
-## Contributing
+## Database Schema Overview
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+| Table | Key Columns | Purpose |
+| :--- | :--- | :--- |
+| `users` | `id`, `name`, `email`, `password` | Authenticated staff & admin accounts |
+| `categories` | `id`, `name`, `slug`, `description` | Product classification groups |
+| `products` | `id`, `category_id`, `sku`, `name`, `unit`, `price`, `stock`, `min_stock`, `description` | Master product catalog & current stock balance |
+| `stock_movements` | `id`, `product_id`, `user_id`, `type` (`in`/`out`), `quantity`, `reference`, `movement_date`, `notes` | Chronological stock in/out audit trail |
+| `exchange_rates` | `id`, `base_currency`, `target_currency`, `rate`, `effective_date`, `is_active`, `notes`, `updated_by` | Master USD to IDR conversion rates |
 
-## Code of Conduct
+---
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Requirements
 
-## Security Vulnerabilities
+- **PHP** >= 8.3 (with `pdo_mysql`, `mbstring`, `openssl`, `tokenizer`, `xml`, `ctype`, `json` extensions)
+- **Composer** 2.x
+- **MySQL** 8.0+ / **MariaDB** 10.4+ (e.g., via XAMPP, Laragon, or standalone MySQL)
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+---
+
+## Installation Guide
+
+### 1. Clone the Repository
+
+```bash
+git clone <your-repository-url> inventory-pos
+cd inventory-pos
+```
+
+### 2. Install PHP Dependencies
+
+```bash
+composer install
+```
+
+### 3. Configure Environment Variables
+
+Copy `.env.example` to `.env` and generate the application key:
+
+```bash
+cp .env.example .env
+php artisan key:generate
+```
+
+*(On Windows Command Prompt / PowerShell, you can use `copy .env.example .env`.)*
+
+Update your database credentials in `.env`:
+
+```env
+APP_NAME="Mini Inventory"
+APP_URL=http://localhost:8000
+
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=inventory-pos
+DB_USERNAME=root
+DB_PASSWORD=
+
+USD_TO_IDR_RATE=16000
+```
+
+Create an empty MySQL database named `inventory-pos` (via phpMyAdmin or MySQL CLI).
+
+### 4. Run Migrations and Seed Dummy Data
+
+Run all database migrations and populate the **20 realistic dummy products**, categories, exchange rate, stock movements, and demo accounts:
+
+```bash
+php artisan migrate --seed
+```
+
+### 5. Start the Application
+
+**Option A — Using Laravel's Built-in Development Server:**
+
+```bash
+php artisan serve
+```
+
+Open **`http://localhost:8000`** in your browser.
+
+**Option B — Using XAMPP Apache:**
+
+Place the project inside `htdocs/inventory-pos`, ensure **Apache** and **MySQL** are running in the XAMPP Control Panel, set `APP_URL=http://localhost/inventory-pos/public` in `.env`, and visit:
+
+**`http://localhost/inventory-pos/public`**
+
+---
+
+## Default Demo Credentials
+
+After running `php artisan migrate --seed`, you can sign in using either demo account (or register a new account from `/register`):
+
+| Role | Email | Password |
+| :--- | :--- | :--- |
+| **Admin** | `admin@inventory.test` | `password` |
+| **Warehouse Staff** | `staff@inventory.test` | `password` |
+
+---
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+This project is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
