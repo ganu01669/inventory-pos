@@ -3,6 +3,7 @@
 A lightweight, modern web-based **Mini Inventory Management** application built with **Laravel** and **Bootstrap 5**. Designed for clarity, fast performance, smooth micro-interactions, and clean MVC architecture without heavy frontend dependencies.
 
 **Desktop Screenshot**
+
 ![Login Form](public/assets/ss/login-form.png)
 
 ![Dashboard](public/assets/ss/dashboard.png)
@@ -10,6 +11,7 @@ A lightweight, modern web-based **Mini Inventory Management** application built 
 ![Stock Form](public/assets/ss/stock-form.png)
 
 **Mobile Screenshot**
+
 ![Login Form](public/assets/ss/mobile-login.jpeg)
 
 ![Dashboard](public/assets/ss/mobile-dashboard.jpeg)
